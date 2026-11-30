@@ -86,7 +86,8 @@ const Sheet = ({
                     <Flex direction="column" align="stretch" gap="md">
                         <SheetHeader>
                             <Flex justify="between" align="center" gap="sm">
-                                <SheetTitle className={cn(titleVariants({ size: 'lg' }), 'min-w-0 truncate')}>
+                                <SheetTitle
+                                    className={cn(titleVariants({ size: 'lg', spacing: 'md' }), 'min-w-0 truncate')}>
                                     {title}
                                 </SheetTitle>
                                 {headerActions}

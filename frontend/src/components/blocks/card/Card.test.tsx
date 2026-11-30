@@ -12,6 +12,7 @@ const renderCard = (props: Partial<CardProps> & { children?: ReactNode } = {}) =
         <Card
             title={props.title ?? 'Card title'}
             titleSize={props.titleSize}
+            titleSpacing={props.titleSpacing}
             titleAddon={props.titleAddon}
             description={props.description}
             headerActions={props.headerActions}
@@ -109,13 +110,19 @@ describe('Card block: titleSize', () => {
     it('defaults the title to the lg token', () => {
         renderCard({ title: 'Login' });
 
-        expect(screen.getByRole('heading', { name: 'Login' })).toHaveClass('text-xl');
+        expect(screen.getByRole('heading', { name: 'Login' })).toHaveClass('text-xl', 'mb-xs');
     });
 
-    it('applies the requested titleSize', () => {
+    it('applies the requested titleSize without changing spacing', () => {
         renderCard({ titleSize: 'sm', title: 'Nightly scrape' });
 
-        expect(screen.getByRole('heading', { name: 'Nightly scrape' })).toHaveClass('text-sm');
+        expect(screen.getByRole('heading', { name: 'Nightly scrape' })).toHaveClass('text-sm', 'mb-xs');
+    });
+
+    it('applies the requested titleSpacing without changing size', () => {
+        renderCard({ titleSpacing: 'md', title: 'Login' });
+
+        expect(screen.getByRole('heading', { name: 'Login' })).toHaveClass('text-xl', 'mb-md');
     });
 });
 
