@@ -42,6 +42,9 @@ const intiState: ConversationState = {
     revealTurnId: undefined,
 };
 
+// TODO: "selecting" event ui is shown, when answering generic prompt.
+// TODO: Add a copy button for prompt and answer.
+// TODO: Fix bottom padding of turn ui.
 const Conversation = () => {
     // State
     const [state, setState] = useState<ConversationState>(intiState);

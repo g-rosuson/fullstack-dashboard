@@ -20,6 +20,7 @@ How the Express client is built, layer by layer: [guides/mcp](../../../../guides
 - [failure.md](./failure.md) — `FR-MCP-FLR-*`
 - [record.md](./record.md) — `FR-MCP-REC-*`
 - [context.md](./context.md) — `FR-MCP-CTX-*`
+- [compression.md](./compression.md) — `FR-MCP-CMP-*`
 - [stop.md](./stop.md) — `FR-MCP-STP-*`
 - [ownership.md](./ownership.md) — `FR-MCP-OWN-*`
 

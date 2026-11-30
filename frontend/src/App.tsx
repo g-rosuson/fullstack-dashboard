@@ -3,6 +3,8 @@ import Router from '@/components/routing/router/Router';
 
 import './stylesheets/global.css';
 
+// TODO: Implement a articles cms for portfolio site.
+
 // TODO: E2E test for the mcp flows
 
 // TODO: Strat to handle icons, we're settings sizes individually.

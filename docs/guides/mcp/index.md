@@ -18,3 +18,7 @@ A prompt is a step loop. Each step, the model sees the messages so far and picks
 - [Runtime](./runtime.md) — the step loop, permission gate, stop, and failure
 - [HTTP](./http.md) — routes, stream, and controllers
 - [Tests](./tests.md) — unit and integration coverage
+
+## Prompt text
+
+- [Prompt compression](./prompt-compression.md) — techniques for shortening the text a step sends to the model

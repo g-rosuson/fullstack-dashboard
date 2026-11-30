@@ -28,5 +28,6 @@ Protected routes. A missing or invalid `Authorization: Bearer` fails as [HTTP-AU
 - [record.md](./record.md) — `HTTP-MCP-REC-*`
 - [conversation.md](./conversation.md) — `HTTP-MCP-CNV-*`
 - [context.md](./context.md) — `HTTP-MCP-CTX-*`
+- [compression.md](./compression.md) — `HTTP-MCP-CMP-*`
 - [stop.md](./stop.md) — `HTTP-MCP-STP-*`
 - [ownership.md](./ownership.md) — `HTTP-MCP-OWN-*`
