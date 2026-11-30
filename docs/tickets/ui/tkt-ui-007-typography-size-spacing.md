@@ -1,6 +1,6 @@
 # TKT-UI-003 — Decouple typography size and spacing
 
-`chore/tkt-ui-003-typography-size-spacing`
+`chore/tkt-ui-007-typography-size-spacing`
 
 Labels: `chore`
 
