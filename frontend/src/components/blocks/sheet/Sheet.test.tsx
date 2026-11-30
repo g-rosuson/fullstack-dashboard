@@ -243,7 +243,7 @@ describe('Sheet block: header', () => {
         renderSheet({ title: 'Create job' });
 
         const dialog = screen.getByRole('dialog', { name: 'Create job' });
-        expect(within(dialog).getByRole('heading', { name: 'Create job' })).toBeInTheDocument();
+        expect(within(dialog).getByRole('heading', { name: 'Create job' })).toHaveClass('text-xl', 'mb-md');
     });
 
     it('renders trailing header actions next to the title', () => {

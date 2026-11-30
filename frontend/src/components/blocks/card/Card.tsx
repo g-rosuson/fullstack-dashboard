@@ -3,6 +3,8 @@ import { cva } from 'class-variance-authority';
 
 import Flex from '@/components/blocks/flex/Flex';
 
+import type { TypographySpacing } from '@/components/blocks/shared/variants/typography/spacing';
+
 import { surfaceDescription } from '@/components/blocks/shared/variants/typography/recipes';
 import { titleVariants } from '@/components/blocks/shared/variants/typography/title.variants';
 import {
@@ -30,6 +32,7 @@ const cardMinWidth = cva('', {
 interface CardProps {
     title: React.ReactNode;
     titleSize?: 'xs' | 'sm' | 'md' | 'lg';
+    titleSpacing?: keyof TypographySpacing;
     titleAddon?: React.ReactNode;
     description?: string;
     headerActions?: React.ReactNode;
@@ -43,6 +46,7 @@ interface CardProps {
 const Card = ({
     title,
     titleSize = 'lg',
+    titleSpacing = 'xs',
     titleAddon,
     description,
     headerActions,
@@ -82,7 +86,11 @@ const Card = ({
             onClick={onClick}>
             <CardHeader>
                 <Flex direction="column" gap="xs" className="min-w-0">
-                    <CardTitle className={cn(titleVariants({ size: titleSize }), 'min-w-0 truncate')}>
+                    <CardTitle
+                        className={cn(
+                            titleVariants({ size: titleSize, spacing: titleSpacing }),
+                            'min-w-0 truncate'
+                        )}>
                         {title}
                     </CardTitle>
 

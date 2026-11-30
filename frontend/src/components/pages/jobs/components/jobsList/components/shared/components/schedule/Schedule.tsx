@@ -21,7 +21,7 @@ const ScheduleComponent = ({ schedule, size = 'xs' }: { schedule: Schedule; size
             <Flex direction="column" gap="sm">
                 {schedule.type && (
                     <div>
-                        <Title size={size} level={3} weight="bold" variant="muted">
+                        <Title size={size} level={3} weight="bold" variant="muted" spacing="none">
                             {constants.title.type}
                         </Title>
 
@@ -32,7 +32,7 @@ const ScheduleComponent = ({ schedule, size = 'xs' }: { schedule: Schedule; size
                 )}
 
                 <div>
-                    <Title size={size} level={3} weight="bold" variant="muted">
+                    <Title size={size} level={3} weight="bold" variant="muted" spacing="none">
                         {constants.title.startDate}
                     </Title>
 
@@ -42,7 +42,7 @@ const ScheduleComponent = ({ schedule, size = 'xs' }: { schedule: Schedule; size
                 </div>
 
                 <div>
-                    <Title size={size} level={3} weight="bold" variant="muted">
+                    <Title size={size} level={3} weight="bold" variant="muted" spacing="none">
                         {constants.title.endDate}
                     </Title>
 
@@ -54,7 +54,7 @@ const ScheduleComponent = ({ schedule, size = 'xs' }: { schedule: Schedule; size
 
             <Flex direction="column" gap="sm">
                 <div>
-                    <Title size={size} level={3} weight="bold" variant="muted">
+                    <Title size={size} level={3} weight="bold" variant="muted" spacing="none">
                         {constants.title.nextRun}
                     </Title>
 
@@ -64,7 +64,7 @@ const ScheduleComponent = ({ schedule, size = 'xs' }: { schedule: Schedule; size
                 </div>
 
                 <div>
-                    <Title size={size} level={3} weight="bold" variant="muted">
+                    <Title size={size} level={3} weight="bold" variant="muted" spacing="none">
                         {constants.title.lastRun}
                     </Title>
 

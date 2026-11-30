@@ -36,7 +36,7 @@ const JobDetailSheet = ({
         <Flex direction="column" gap="sm" align="center" justify="center">
             <BadgeInfo size={24} />
 
-            <Title size="md" level={3}>
+            <Title size="md" spacing="sm" level={3}>
                 {constants.label.placeholder.executions.title}
             </Title>
 
@@ -80,7 +80,7 @@ const JobDetailSheet = ({
                 </section>
 
                 <section className="w-full">
-                    <Title size="md" level={2}>
+                    <Title size="md" spacing="sm" level={2}>
                         {constants.label.title.executions}
                     </Title>
 
