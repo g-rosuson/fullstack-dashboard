@@ -407,6 +407,27 @@ describe('ModelGateway', () => {
         expect(instructions).toMatch(/answer/i);
     });
 
+    it('[FR-MCP-CMP-001] states each instruction rule once and omits filler', async () => {
+        const fetchImpl = vi.fn<ModelFetch>(async () => answerResponse());
+        const gateway = new ModelGateway({ apiKey, model, fetchImpl });
+
+        await gateway.step([{ role: 'user', content: 'Say hi' }], { tools: [], resources: [], templates: [] }, signal);
+
+        const body = JSON.parse(String(fetchImpl.mock.calls[0][1]?.body));
+
+        expect(body.messages[0]).toEqual({
+            role: 'system',
+            content: [
+                'Call at most one function, or write the answer with no function call.',
+                'Fill arguments from the messages.',
+                'Tool and resource results are user messages labeled "Tool result" and "Resource result".',
+                'When you write the answer, and only then, use GitHub-flavored Markdown.',
+                'Do not wrap the whole answer in a code fence.',
+                'Do not use HTML.',
+            ].join(' '),
+        });
+    });
+
     it('rejects arguments that do not match the tool schema', async () => {
         const parameters = {
             type: 'object',

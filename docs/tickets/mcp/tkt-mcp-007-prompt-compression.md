@@ -10,8 +10,9 @@ The system shortens long prompt text and keeps the meaning that text carries, so
 
 ## Definition of done
 
-- [ ] [FR-MCP-CMP-001](../../specs/requirements/fr/mcp/compression.md) holds for instructions the system writes
-- [ ] [FR-MCP-CMP-002](../../specs/requirements/fr/mcp/compression.md) holds, and [HTTP-MCP-CMP-002](../../specs/architecture/http/mcp/compression.md) holds
+- [x] [FR-MCP-CMP-001](../../specs/requirements/fr/mcp/compression.md) holds for instructions the system writes
+- [x] [FR-MCP-CMP-002](../../specs/requirements/fr/mcp/compression.md) holds
+- [ ] [HTTP-MCP-CMP-002](../../specs/architecture/http/mcp/compression.md) holds
 - [ ] A cheaper model writes the brief in [FR-MCP-CMP-003](../../specs/requirements/fr/mcp/compression.md)
 - [ ] [HTTP-MCP-CMP-001](../../specs/architecture/http/mcp/compression.md) holds
 - [ ] [HTTP-MCP-CMP-003](../../specs/architecture/http/mcp/compression.md) holds

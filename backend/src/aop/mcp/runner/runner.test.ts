@@ -737,6 +737,113 @@ describe('PromptRunner', () => {
         expect(harness.toolCalls[1]?.args).toEqual(secondArgs);
     });
 
+    it('[FR-MCP-CMP-002] expresses a flat tool record as a field list', async () => {
+        const domain = 'whatsapp';
+        const name = 'send';
+        const record = { id: 'id-100', count: 42 };
+        const source = JSON.stringify(record, null, 2);
+        const harness = createHarness({ list: { tools: [tool(name, domain)], resources: [], templates: [] } });
+
+        harness.setToolResult({ content: [{ type: 'text', text: source }] });
+        harness.steps.push(selection(name, domain, 'tool', { text: 'hi' }), answer('sent'));
+
+        await harness.runner.start({ userId, conversationId, prompt: 'send' });
+        await drain();
+        harness.runner.permit('id-1', userId, { domain, name, kind: 'tool' });
+        await drain();
+
+        const finished = harness.events.find(event => event.type === 'answer');
+
+        expect(finished).toMatchObject({
+            messages: [
+                { role: 'user', content: 'send' },
+                { role: 'tool', content: 'id: id-100\ncount: 42' },
+            ],
+        });
+        expect(harness.completed[0]?.turn.events).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    type: 'call',
+                    status: 'succeeded',
+                    result: { content: [{ type: 'text', text: source }] },
+                }),
+            ])
+        );
+    });
+
+    it('[FR-MCP-CMP-002] expresses a record in place of the sentence around it', async () => {
+        const domain = 'whatsapp';
+        const name = 'send';
+        const sentence = 'The chat id is id-100 and the count is 42.';
+        const harness = createHarness({ list: { tools: [tool(name, domain)], resources: [], templates: [] } });
+
+        harness.setToolResult({
+            content: [{ type: 'text', text: sentence }],
+            structuredContent: { id: 'id-100', count: 42 },
+        });
+        harness.steps.push(selection(name, domain, 'tool'), answer('sent'));
+
+        await harness.runner.start({ userId, conversationId, prompt: 'send' });
+        await drain();
+        harness.runner.permit('id-1', userId, { domain, name, kind: 'tool' });
+        await drain();
+
+        const finished = harness.events.find(event => event.type === 'answer');
+
+        expect(finished).toMatchObject({
+            messages: [
+                { role: 'user', content: 'send' },
+                { role: 'tool', content: 'id: id-100\ncount: 42' },
+            ],
+        });
+        expect(harness.completed[0]?.turn.events).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    type: 'call',
+                    status: 'succeeded',
+                    result: { content: [{ type: 'text', text: sentence }] },
+                }),
+            ])
+        );
+    });
+
+    it('[FR-MCP-CMP-002] expresses a nested resource record as JSON', async () => {
+        const domain = 'whatsapp';
+        const name = 'inbox';
+        const uri = 'whatsapp://inbox';
+        const record = { id: 'family', messages: [{ from: 'Alex', text: 'Dinner' }] };
+        const source = JSON.stringify(record, null, 2);
+        const harness = createHarness({
+            list: { tools: [], resources: [resource(name, domain, uri)], templates: [] },
+        });
+
+        harness.setResourceResult({ contents: [{ uri, text: source }] });
+        harness.steps.push(selection(name, domain, 'resource'), answer('read'));
+
+        await harness.runner.start({ userId, conversationId, prompt: 'open the inbox' });
+        await drain();
+        harness.runner.permit('id-1', userId, { domain, name, kind: 'resource' });
+        await drain();
+
+        const finished = harness.events.find(event => event.type === 'answer');
+
+        expect(finished).toMatchObject({
+            messages: [
+                { role: 'user', content: 'open the inbox' },
+                { role: 'resource', content: JSON.stringify(record) },
+            ],
+        });
+        expect(harness.completed[0]?.turn.events).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    type: 'call',
+                    status: 'succeeded',
+                    result: { contents: [{ uri, text: source }] },
+                }),
+            ])
+        );
+    });
+
     it('[HTTP-MCP-SEL-007] asks permission for each call from one model response before the next request', async () => {
         const domain = 'whatsapp';
         const firstName = 'search';
