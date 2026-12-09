@@ -8,14 +8,37 @@ Step-by-step guide for provisioning a fresh Hetzner server and deploying the pro
 
 - A Hetzner Cloud account
 - DNS A records for the frontend domain and API domain set to the server IP (no AAAA/IPv6 records — these interfere with Let's Encrypt's HTTP-01 challenge)
-- SSH key pair on your local machine (`~/.ssh/id_ed25519` or similar)
 
 ---
 
-## 1. Create the Server on Hetzner
+## 1. Create an SSH key and log in
+
+The server has no root password. You make a key on your computer, give Hetzner the public half when you create the server, and log in with the private half.
+
+### Create the key
+
+On your computer:
+
+```bash
+ssh-keygen -t ed25519 -C "hetzner" -f ~/.ssh/hetzner -N ""
+```
+
+That writes two files:
+
+- `~/.ssh/hetzner` is the private key. Leave it on your computer.
+- `~/.ssh/hetzner.pub` is the public key. This is the part Hetzner needs.
+
+Print the public key and copy the whole line. It starts with `ssh-ed25519`. The word at the end is only a label.
+
+```bash
+cat ~/.ssh/hetzner.pub
+```
+
+### Create the server
 
 1. Log in to [console.hetzner.cloud](https://console.hetzner.cloud)
-2. Click **New Server** and configure:
+2. Open **Security** → **SSH keys** → **Add SSH key**. Paste the line and save it.
+3. Click **New Server** and configure:
 
 | Setting | Value |
 |---|---|
@@ -23,21 +46,32 @@ Step-by-step guide for provisioning a fresh Hetzner server and deploying the pro
 | **Image** | Ubuntu 24.04 |
 | **Type** | Shared CPU — **CX22** (2 vCPU, 4 GB RAM) minimum; upgrade if traffic grows |
 | **Networking** | Public IPv4 enabled; disable IPv6 (prevents Let's Encrypt conflicts if your DNS provider has AAAA records pointing elsewhere) |
-| **SSH keys** | Add your local public key so you can log in immediately as `root` |
+| **SSH keys** | Select the key you just added |
 | **Firewall** | None — UFW is configured on the OS directly |
 | **Name** | Something descriptive, e.g. `prod-server-1` |
 
-3. Click **Create & Buy**. Note the server's public IPv4 address.
+4. Click **Create & Buy**. Note the server's public IPv4 address.
 
----
+Hetzner copies the key onto the server only while creating it. A key added in the console later is not installed on a server that already exists.
 
-## 2. Initial Login as Root
+### Log in
 
 ```bash
-ssh root@<server-ip>
+ssh -i ~/.ssh/hetzner root@<server-ip>
 ```
 
-Verify you are in as root:
+SSH does not look up `~/.ssh/hetzner` on its own. The `-i` flag points at that file. The first connection asks you to trust the server. Type `yes`.
+
+If SSH asks for `root@<server-ip>'s password`, the public key was not selected when the server was created. There is no password to enter. Recreate the server with the key selected.
+
+If this IP belonged to an older server, SSH can refuse to connect because the saved host key no longer matches. Remove the old entry, then connect again:
+
+```bash
+ssh-keygen -R <server-ip>
+ssh -i ~/.ssh/hetzner root@<server-ip>
+```
+
+Confirm you are root:
 
 ```bash
 whoami
@@ -46,7 +80,7 @@ whoami
 
 ---
 
-## 3. Create the `deploy` User
+## 2. Create the `deploy` User
 
 All application operations run as a non-root `deploy` user.
 
@@ -70,12 +104,12 @@ Verify you can SSH in as `deploy` before continuing:
 
 ```bash
 # From your local machine
-ssh deploy@<server-ip>
+ssh -i ~/.ssh/hetzner deploy@<server-ip>
 ```
 
 ---
 
-## 4. Configure the Firewall (UFW)
+## 3. Configure the Firewall (UFW)
 
 ```bash
 sudo ufw allow 22/tcp
@@ -101,7 +135,7 @@ Port `1000` (backend) is intentionally **not** exposed — traffic goes through 
 
 ---
 
-## 5. Install Docker
+## 4. Install Docker
 
 ```bash
 sudo apt-get update
@@ -129,7 +163,7 @@ Log out and back in for the group change to take effect:
 
 ```bash
 exit
-ssh deploy@<server-ip>
+ssh -i ~/.ssh/hetzner deploy@<server-ip>
 ```
 
 Verify Docker works:
@@ -140,7 +174,7 @@ docker run hello-world
 
 ---
 
-## 6. Clone the Repository
+## 5. Clone the Repository
 
 ```bash
 mkdir ~/app
@@ -150,7 +184,7 @@ git clone <repo-url> .
 
 ---
 
-## 7. Generate the MongoDB Keyfile
+## 6. Generate the MongoDB Keyfile
 
 MongoDB requires a keyfile for replica set authentication when `--auth` is enabled. The file must be owned by the MongoDB user (UID `999` inside the container).
 
@@ -162,7 +196,7 @@ sudo chown 999:999 ~/app/mongo-keyfile
 
 ---
 
-## 8. Create the Root `.env` File
+## 7. Create the Root `.env` File
 
 This file holds the MongoDB root credentials used by Docker Compose variable substitution. It is never committed to the repo.
 
@@ -181,11 +215,11 @@ MONGO_ROOT_PASSWORD=<paste generated hex password here>
 EOF
 ```
 
-After [step 11](#11-configure-github-actions-cd-pipeline), deploys overwrite this file from the `ROOT_ENV_B64` secret.
+After [step 10](#10-configure-github-actions-cd-pipeline), deploys overwrite this file from the `ROOT_ENV_B64` secret.
 
 ---
 
-## 9. Create `backend/.env.prod`
+## 8. Create `backend/.env.prod`
 
 Generate two independent secrets for JWT signing:
 
@@ -194,7 +228,7 @@ openssl rand -hex 64  # for ACCESS_TOKEN_SECRET
 openssl rand -hex 64  # for REFRESH_TOKEN_SECRET
 ```
 
-Create the file, using the **same password** as `MONGO_ROOT_PASSWORD` in step 8.
+Create the file, using the **same password** as `MONGO_ROOT_PASSWORD` in step 7.
 
 ```bash
 cat > ~/app/backend/.env.prod << 'EOF'
@@ -221,11 +255,11 @@ EOF
 
 > The password in `MONGO_URI` must exactly match `MONGO_ROOT_PASSWORD` in `.env`. Always use a hex-only password — special characters in a URI (e.g. `#`, `@`, `$`) break URL parsing and cause the backend to fail at startup with a schema validation error.
 
-After [step 11](#11-configure-github-actions-cd-pipeline), deploys overwrite this file from the `BACKEND_ENV_PROD_B64` secret.
+After [step 10](#10-configure-github-actions-cd-pipeline), deploys overwrite this file from the `BACKEND_ENV_PROD_B64` secret.
 
 ---
 
-## 10. Start the Stack
+## 9. Start the Stack
 
 ```bash
 cd ~/app
@@ -243,7 +277,7 @@ The first build takes several minutes due to the Playwright base image (~1.5 GB)
 
 ---
 
-## 11. Configure GitHub Actions CD Pipeline
+## 10. Configure GitHub Actions CD Pipeline
 
 The deploy workflow (`.github/workflows/main-deploy.yml`) SSHes into the server on every push to `main`, syncs the repo to `origin/main`, writes production env files from repository secrets, and runs `docker compose up --build`. It requires a dedicated SSH key pair and the repository secrets below.
 
@@ -271,7 +305,7 @@ cat ~/.ssh/hetzner_deploy.pub
 SSH into the server:
 
 ```bash
-ssh deploy@<server-ip>
+ssh -i ~/.ssh/hetzner deploy@<server-ip>
 ```
 
 Append the public key to the authorised keys file:
@@ -358,7 +392,7 @@ docker compose -f docker-compose.prod.yml ps
 
 ---
 
-## 12. Verify
+## 11. Verify
 
 Check all containers are running and healthy:
 

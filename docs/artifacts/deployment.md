@@ -49,7 +49,7 @@ Internet
 | `mcp-backend/.env` | No | Secret `MCP_ENV_B64`; deploy writes it and keeps the on-server `FPL_REFRESH_TOKEN` |
 | `~/mongo-keyfile` (server) | No | Created on the server at `$HOME/mongo-keyfile` |
 
-None of these files are committed. Create `backend/.env.prod` and the root `.env` on the server once so the first manual Compose start can run ([VPS Setup Guide](../guides/vps-setup.md) steps 8–9). After the secrets exist, each deploy decodes them with `.github/scripts/write-prod-env.sh` and writes the files mode `600` before Compose starts.
+None of these files are committed. Create `backend/.env.prod` and the root `.env` on the server once so the first manual Compose start can run ([VPS Setup Guide](../guides/vps-setup.md) steps 7–8). After the secrets exist, each deploy decodes them with `.github/scripts/write-prod-env.sh` and writes the files mode `600` before Compose starts.
 
 Encode a file on the server with `base64 -w 0 <file>` and paste the single line into the secret. To add or change a property, update that secret and merge to `main`.
 
